@@ -1,0 +1,351 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система регистрации и авторизации</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .form-box {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        input:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #5a6fd8;
+        }
+
+        .switch-text {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .switch-text a {
+            color: #667eea;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .switch-text a:hover {
+            text-decoration: underline;
+        }
+
+        .message {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: center;
+            display: none;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+        }
+
+        .success {
+            background: #e8f5e8;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .success-page {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .success-icon {
+            font-size: 60px;
+            color: #4caf50;
+            margin-bottom: 15px;
+        }
+
+        .logout-btn {
+            background: #f44336;
+            width: 200px;
+            margin-top: 20px;
+        }
+
+        .logout-btn:hover {
+            background: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Форма регистрации -->
+        <div class="form-box" id="register-box">
+            <h2>Регистрация</h2>
+            <div class="message error" id="register-error"></div>
+            <div class="message success" id="register-success"></div>
+            
+            <form id="register-form">
+                <div class="input-group">
+                    <label for="reg-login">Логин:</label>
+                    <input type="text" id="reg-login" required>
+                </div>
+                <div class="input-group">
+                    <label for="reg-password">Пароль:</label>
+                    <input type="password" id="reg-password" required>
+                </div>
+                <div class="input-group">
+                    <label for="confirm-password">Подтвердите пароль:</label>
+                    <input type="password" id="confirm-password" required>
+                </div>
+                <button type="submit">Зарегистрироваться</button>
+            </form>
+            
+            <div class="switch-text">
+                Уже есть аккаунт? <a id="to-login">Войти</a>
+            </div>
+        </div>
+        
+        <!-- Форма авторизации -->
+        <div class="form-box hidden" id="login-box">
+            <h2>Авторизация</h2>
+            <div class="message error" id="login-error"></div>
+            
+            <form id="login-form">
+                <div class="input-group">
+                    <label for="login">Логин:</label>
+                    <input type="text" id="login" required>
+                </div>
+                <div class="input-group">
+                    <label for="password">Пароль:</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit">Войти</button>
+            </form>
+            
+            <div class="switch-text">
+                Нет аккаунта? <a id="to-register">Зарегистрироваться</a>
+            </div>
+        </div>
+        
+        <!-- Страница успешного входа -->
+        <div class="form-box hidden" id="success-box">
+            <div class="success-page">
+                <div class="success-icon">✓</div>
+                <h2>Вход выполнен успешно!</h2>
+                <p>Добро пожаловать в систему!</p>
+                <button class="logout-btn" id="logout">Выйти</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Элементы страницы
+        const registerBox = document.getElementById('register-box');
+        const loginBox = document.getElementById('login-box');
+        const successBox = document.getElementById('success-box');
+        
+        const toLoginLink = document.getElementById('to-login');
+        const toRegisterLink = document.getElementById('to-register');
+        const logoutBtn = document.getElementById('logout');
+        
+        const registerForm = document.getElementById('register-form');
+        const loginForm = document.getElementById('login-form');
+        
+        const registerError = document.getElementById('register-error');
+        const registerSuccess = document.getElementById('register-success');
+        const loginError = document.getElementById('login-error');
+        
+        // Массив для хранения пользователей (в памяти)
+        let users = [];
+        
+        // Показать форму регистрации
+        function showRegister() {
+            registerBox.classList.remove('hidden');
+            loginBox.classList.add('hidden');
+            successBox.classList.add('hidden');
+            clearMessages();
+        }
+        
+        // Показать форму авторизации
+        function showLogin() {
+            loginBox.classList.remove('hidden');
+            registerBox.classList.add('hidden');
+            successBox.classList.add('hidden');
+            clearMessages();
+        }
+        
+        // Показать страницу успеха
+        function showSuccess() {
+            successBox.classList.remove('hidden');
+            loginBox.classList.add('hidden');
+            registerBox.classList.add('hidden');
+        }
+        
+        // Очистить сообщения
+        function clearMessages() {
+            registerError.style.display = 'none';
+            registerSuccess.style.display = 'none';
+            loginError.style.display = 'none';
+        }
+        
+        // Показать сообщение об ошибке
+        function showError(element, message) {
+            element.textContent = message;
+            element.style.display = 'block';
+        }
+        
+        // Показать сообщение об успехе
+        function showSuccessMsg(element, message) {
+            element.textContent = message;
+            element.style.display = 'block';
+        }
+        
+        // Обработчик регистрации
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const login = document.getElementById('reg-login').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            
+            // Проверка логина
+            if (login.length < 3) {
+                showError(registerError, 'Логин должен быть не менее 3 символов');
+                return;
+            }
+            
+            // Проверка пароля
+            if (password.length < 4) {
+                showError(registerError, 'Пароль должен быть не менее 4 символов');
+                return;
+            }
+            
+            // Проверка совпадения паролей
+            if (password !== confirmPassword) {
+                showError(registerError, 'Пароли не совпадают');
+                return;
+            }
+            
+            // Проверка существования пользователя
+            const userExists = users.some(user => user.login === login);
+            if (userExists) {
+                showError(registerError, 'Пользователь с таким логином уже существует');
+                return;
+            }
+            
+            // Регистрация пользователя
+            users.push({
+                login: login,
+                password: password
+            });
+            
+            // Очистка формы
+            registerForm.reset();
+            
+            // Сообщение об успехе
+            showSuccessMsg(registerSuccess, 'Регистрация успешна! Можете войти.');
+            
+            // Автопереход к форме входа
+            setTimeout(() => {
+                showLogin();
+            }, 1500);
+        });
+        
+        // Обработчик авторизации
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const login = document.getElementById('login').value.trim();
+            const password = document.getElementById('password').value;
+            
+            // Поиск пользователя
+            const user = users.find(user => user.login === login && user.password === password);
+            
+            if (user) {
+                // Успешный вход
+                showSuccess();
+            } else {
+                // Ошибка входа
+                showError(loginError, 'Неверный логин или пароль');
+                
+                // Предложение зарегистрироваться
+                setTimeout(() => {
+                    showError(loginError, 'Неверный логин или пароль. Зарегистрируйтесь.');
+                }, 2000);
+            }
+        });
+        
+        // Обработчики переключения форм
+        toLoginLink.addEventListener('click', showLogin);
+        toRegisterLink.addEventListener('click', showRegister);
+        logoutBtn.addEventListener('click', showLogin);
+        
+        // Инициализация - показываем форму регистрации
+        showRegister();
+    </script>
+</body>
+</html>
